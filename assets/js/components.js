@@ -78,6 +78,10 @@ function loadComponent(elementId, filePath) {
 				}, 100);
 			}
 
+			if (elementId === 'header-container') {
+				initNewYearCelebration();
+			}
+
 			if (elementId === 'share-comments-container') {
 				// Load Disqus
 				setTimeout(function () {
@@ -182,4 +186,78 @@ function initBackToTop() {
 	btn.addEventListener('click', function () {
 		window.scrollTo({ top: 0, behavior: 'smooth' });
 	});
+}
+
+// New Year 2027 Celebration (auto-disables after Jan 7, 2027)
+function initNewYearCelebration() {
+	if (new Date() > new Date('2027-01-07T23:59:59')) {
+		return;
+	}
+
+	const iconsList = document.querySelector('#header .icons');
+	if (!iconsList || document.getElementById('ny-badge')) {
+		return;
+	}
+
+	const li = document.createElement('li');
+	li.innerHTML = '<button type="button" id="ny-badge" title="Happy New Year 2027! Click for confetti">🎉 2027</button>';
+	iconsList.insertBefore(li, iconsList.firstChild);
+
+	const launchConfetti = function () {
+		const canvas = document.createElement('canvas');
+		canvas.id = 'ny-confetti-canvas';
+		canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10001;';
+		document.body.appendChild(canvas);
+
+		const ctx = canvas.getContext('2d');
+		canvas.width = window.innerWidth;
+		canvas.height = window.innerHeight;
+
+		const colors = ['#f56a6a', '#f7b731', '#20bf6b', '#4b7bec', '#a55eea', '#ff7979'];
+		const pieces = Array.from({ length: 90 }, function () {
+			return {
+				x: Math.random() * canvas.width,
+				y: Math.random() * -canvas.height * 0.4,
+				w: 6 + Math.random() * 6,
+				h: 4 + Math.random() * 6,
+				vx: (Math.random() - 0.5) * 4,
+				vy: 2.5 + Math.random() * 3.5,
+				rot: Math.random() * Math.PI * 2,
+				vrot: (Math.random() - 0.5) * 0.2,
+				color: colors[Math.floor(Math.random() * colors.length)]
+			};
+		});
+
+		let frame = 0;
+		function tick() {
+			frame++;
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			pieces.forEach(function (p) {
+				p.x += p.vx;
+				p.y += p.vy;
+				p.rot += p.vrot;
+				ctx.save();
+				ctx.translate(p.x, p.y);
+				ctx.rotate(p.rot);
+				ctx.globalAlpha = frame > 120 ? Math.max(0, 1 - (frame - 120) / 40) : 1;
+				ctx.fillStyle = p.color;
+				ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+				ctx.restore();
+			});
+
+			if (frame < 160) {
+				requestAnimationFrame(tick);
+			} else {
+				canvas.remove();
+			}
+		}
+		requestAnimationFrame(tick);
+	};
+
+	document.getElementById('ny-badge').addEventListener('click', launchConfetti);
+
+	if (!sessionStorage.getItem('ny2027_confetti')) {
+		sessionStorage.setItem('ny2027_confetti', '1');
+		setTimeout(launchConfetti, 400);
+	}
 }

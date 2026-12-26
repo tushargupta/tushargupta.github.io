@@ -2319,3 +2319,28 @@ button,
       font-size: 1.1rem; } }
 
 /* End Back to Top */
+
+/* New Year 2027 Badge */
+#ny-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: auto;
+  line-height: 1.4;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background-color: #fff0f0;
+  border: 1px solid #f56a6a;
+  color: #f56a6a !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: none;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease; }
+  #ny-badge:hover {
+    background-color: #f56a6a;
+    color: #ffffff !important;
+    transform: translateY(-1px); }
+/* End New Year 2027 Badge */
