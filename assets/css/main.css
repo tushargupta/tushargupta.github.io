@@ -2280,3 +2280,42 @@ button,
     border-top: 0;
     margin-top: 0;
     padding-top: 0; }
+
+/* Back to Top button */
+#back-to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #f56a6a;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  font-size: 1.25rem;
+  line-height: 2.75rem;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+  z-index: 10000; }
+  #back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0); }
+  #back-to-top:hover {
+    background-color: #f67878; }
+  @media screen and (max-width: 736px) {
+    #back-to-top {
+      right: 1rem;
+      bottom: 1rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      line-height: 2.5rem;
+      font-size: 1.1rem; } }
+
+/* End Back to Top */
