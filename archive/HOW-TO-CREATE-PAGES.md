@@ -22,6 +22,7 @@ This blog uses a component-based system to make creating new pages easy. Common 
    - Update `includes/sidebar.html` - Add to Recent Posts (keep only 3 most recent)
    - Update `index.html` - Add to Latest Posts (keep only 4 most recent)
    - Update `sitemap.xml` - Add the new post URL to ensure it is indexed by search engines
+   - Update `feed.xml` - Add a new `<item>` entry at the top for RSS readers
 
 ## Wikipedia-Style Citations & References
 
