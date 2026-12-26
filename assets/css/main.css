@@ -2076,7 +2076,7 @@ button,
   display: -ms-flex;
   display: flex;
   border-bottom: solid 5px #f56a6a;
-  padding: 6em 0 1em 0;
+  padding: 1rem 0 1em 0;
   position: relative; }
   #header > * {
     -moz-flex: 1;
@@ -2089,17 +2089,26 @@ button,
     color: inherit;
     font-family: "Roboto Slab", serif;
     font-size: 1.125em; }
+    #header .logo img {
+      height: 120px;
+      width: auto;
+      max-width: 100%;
+      display: block; }
   #header .icons {
     text-align: right; }
   @media screen and (max-width: 1680px) {
     #header {
-      padding-top: 5em; } }
+      padding-top: 1rem; } }
   @media screen and (max-width: 736px) {
     #header {
-      padding-top: 6.5em; }
+      padding-top: 4.5em; }
       #header .logo {
         font-size: 1.25em;
         margin: 0; }
+        #header .logo img {
+          height: auto;
+          width: 100%;
+          max-width: 320px; }
       #header .icons {
         height: 5em;
         line-height: 5em;
