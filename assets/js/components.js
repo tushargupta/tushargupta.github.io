@@ -29,6 +29,7 @@ function loadComponent(elementId, filePath) {
 				data = data.replace(/href="index\.html"/g, `href="${relPath}index.html"`);
 				data = data.replace(/href="about\.html"/g, `href="${relPath}about.html"`);
 				data = data.replace(/href="blog-posts\.html"/g, `href="${relPath}blog-posts.html"`);
+				data = data.replace(/href="feed\.xml"/g, `href="${relPath}feed.xml"`);
 				data = data.replace(/href="posts\//g, `href="${relPath}posts/`);
 				data = data.replace(/src="images\//g, `src="${relPath}images/`);
 			}
