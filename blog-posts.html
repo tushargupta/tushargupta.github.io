@@ -54,6 +54,17 @@
 
 					<!-- Posts Grid -->
 					<div class="posts" id="posts-container">
+						<article class="post-item" data-category="personal" data-date="2027-01-02">
+							<a href="posts/2027/a-quieter-way-to-start-2027.html" class="image"><img
+									src="images/2027/a_quieter_way_to_start_2027.png" alt="A quieter way to start 2027" /></a>
+							<h3><a href="posts/2027/a-quieter-way-to-start-2027.html">A quieter way to start 2027</a></h3>
+							<p><em>January 2, 2027 | Personal</em></p>
+							<p>I have about forty browser tabs open right now that I swore I would read before the year ended. Most of them are fine. A few are probably really good. None of them changed anything about how my Tuesday afternoons went.</p>
+							<ul class="actions">
+								<li><a href="posts/2027/a-quieter-way-to-start-2027.html" class="button">Read More</a></li>
+							</ul>
+						</article>
+
 						<article class="post-item" data-category="technology" data-date="2026-12-26">
 							<a href="posts/2026/when-america-decides-work-shouldnt-leave.html" class="image"><img
 									src="images/2026/When_America_decides_work%20_shouldnt_leave.png" alt="When America decides the work shouldn't leave either" /></a>
@@ -423,36 +434,48 @@
 				return;
 			}
 
-			container.style.display = 'block';
+			container.style.display = 'flex';
+			container.style.flexWrap = 'wrap';
+			container.style.justifyContent = 'center';
+			container.style.alignItems = 'center';
+			container.style.gap = '0.4rem';
 			container.innerHTML = '';
 
-			// Prev Button
-			const prevBtn = document.createElement('button');
-			prevBtn.className = 'button small';
-			prevBtn.innerText = '← Previous';
-			prevBtn.onclick = () => changePage(-1);
-			if (currentPage === 1) prevBtn.disabled = true;
+			const addButton = (label, targetPage, disabled, isActive) => {
+				const btn = document.createElement('button');
+				btn.className = isActive ? 'button small primary' : 'button small';
+				btn.innerText = label;
+				if (disabled) {
+					btn.disabled = true;
+				} else if (!isActive) {
+					btn.onclick = () => goToPage(targetPage);
+				}
+				container.appendChild(btn);
+			};
 
-			// Page Info
-			const info = document.createElement('span');
-			info.style.margin = '0 15px';
-			info.style.fontWeight = 'bold';
-			info.innerText = `Page ${currentPage} of ${totalPages}`;
+			// First & Prev
+			addButton('« First', 1, currentPage === 1, false);
+			addButton('‹ Prev', currentPage - 1, currentPage === 1, false);
 
-			// Next Button
-			const nextBtn = document.createElement('button');
-			nextBtn.className = 'button small';
-			nextBtn.innerText = 'Next →';
-			nextBtn.onclick = () => changePage(1);
-			if (currentPage === totalPages) nextBtn.disabled = true;
+			// Sliding window of up to 5 page numbers
+			const maxVisible = 5;
+			let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+			let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+			if (endPage - startPage + 1 < maxVisible) {
+				startPage = Math.max(1, endPage - maxVisible + 1);
+			}
 
-			container.appendChild(prevBtn);
-			container.appendChild(info);
-			container.appendChild(nextBtn);
+			for (let p = startPage; p <= endPage; p++) {
+				addButton(String(p), p, false, p === currentPage);
+			}
+
+			// Next & Last
+			addButton('Next ›', currentPage + 1, currentPage === totalPages, false);
+			addButton('Last »', totalPages, currentPage === totalPages, false);
 		}
 
-		function changePage(delta) {
-			currentPage += delta;
+		function goToPage(page) {
+			currentPage = page;
 			renderPosts();
 			// Smooth scroll to top of posts container
 			document.querySelector('.posts').scrollIntoView({ behavior: 'smooth' });
