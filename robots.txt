@@ -5,6 +5,7 @@ Allow: /
 Disallow: /Archive/
 Disallow: /Port/
 Disallow: /.git/
+Disallow: /posts/template.html
 
 # Allow all content
 Allow: /posts/

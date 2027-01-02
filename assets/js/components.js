@@ -126,6 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	initReadingTime();
 	initBackToTop();
+	initRelatedPosts(basePath);
 });
 
 // Estimated reading time for blog post pages
@@ -260,4 +261,91 @@ function initNewYearCelebration() {
 		sessionStorage.setItem('ny2027_confetti', '1');
 		setTimeout(launchConfetti, 400);
 	}
+}
+
+// Related / Recommended Posts after comments on post pages
+function initRelatedPosts(basePath) {
+	if (!window.location.pathname.includes('/posts/')) {
+		return;
+	}
+
+	const commentsContainer = document.getElementById('share-comments-container');
+	if (!commentsContainer || document.getElementById('related-posts')) {
+		return;
+	}
+
+	const metaEm = Array.from(document.querySelectorAll('#main section p > em')).find(el =>
+		/Category:/i.test(el.textContent)
+	);
+	let currentCategory = '';
+	if (metaEm) {
+		const m = metaEm.textContent.match(/Category:\s*([^|]+)/i);
+		if (m) {
+			currentCategory = m[1].trim().toLowerCase().replace(/\s+/g, '-');
+		}
+	}
+
+	fetch(basePath + 'blog-posts.html?v=' + new Date().getTime())
+		.then(res => (res.ok ? res.text() : ''))
+		.then(html => {
+			if (!html) return;
+
+			const doc = new DOMParser().parseFromString(html, 'text/html');
+			const currentPath = window.location.pathname;
+			const items = Array.from(doc.querySelectorAll('#posts-container .post-item'));
+
+			const candidates = items
+				.map(el => {
+					const link = el.querySelector('a');
+					const href = link ? link.getAttribute('href') : '';
+					if (!href || currentPath.endsWith(href.replace(/^\.\//, ''))) {
+						return null;
+					}
+					const img = el.querySelector('img');
+					const h3 = el.querySelector('h3');
+					const ps = el.querySelectorAll('p');
+					const meta = ps.length > 0 ? ps[0].textContent.trim() : '';
+					const excerpt = ps.length > 1 ? ps[1].textContent.trim() : '';
+					return {
+						category: (el.dataset.category || '').toLowerCase(),
+						href: basePath + href,
+						imgSrc: img ? basePath + img.getAttribute('src') : '',
+						imgAlt: img ? (img.getAttribute('alt') || '') : '',
+						title: h3 ? h3.textContent.trim() : '',
+						meta: meta,
+						excerpt: excerpt
+					};
+				})
+				.filter(Boolean);
+
+			if (!candidates.length) return;
+
+			const sameCat = candidates.filter(c => currentCategory && c.category === currentCategory);
+			const others = candidates.filter(c => !currentCategory || c.category !== currentCategory);
+			const picked = sameCat.concat(others).slice(0, 4);
+
+			const section = document.createElement('section');
+			section.id = 'related-posts';
+			section.innerHTML =
+				'<hr class="major" />' +
+				'<header class="major"><h2>You Might Also Like</h2></header>' +
+				'<div class="posts">' +
+				picked
+					.map(
+						p => `<article>
+							<a href="${p.href}" class="image"><img src="${p.imgSrc}" alt="${p.imgAlt.replace(/"/g, '&quot;')}" /></a>
+							<h3>${p.title}</h3>
+							${p.meta ? `<p><em>${p.meta}</em></p>` : ''}
+							<p>${p.excerpt}</p>
+							<ul class="actions">
+								<li><a href="${p.href}" class="button">Read More</a></li>
+							</ul>
+						</article>`
+					)
+					.join('') +
+				'</div>';
+
+			commentsContainer.insertAdjacentElement('afterend', section);
+		})
+		.catch(err => console.warn('Could not load related posts:', err));
 }
